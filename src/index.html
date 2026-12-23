@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Tortoise Tales</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <canvas id="scene"></canvas>
+    <div class="subtitle" id="subtitle"></div>
+    <div class="big" id="big"></div>
+    <div class="paused hidden" id="paused">The storyteller waits for you…</div>
+    <div class="sim hidden" id="simBadge">SIMULATED SIGNALS · testing only · keys: T talk, B blink, F face</div>
+  </main>
+
+  <aside class="ears">
+    <h2>What the fire hears</h2>
+    <div class="row" id="rowFace"><span class="dot"></span><span class="lbl">Listener</span><span class="val" id="vFace">—</span></div>
+    <div class="row" id="rowTalk"><span class="dot"></span><span class="lbl">Voice</span><span class="val" id="vTalk">—</span></div>
+    <div class="row" id="rowBlink"><span class="dot"></span><span class="lbl">Blinks</span><span class="val" id="vBlink">0</span></div>
+    <div class="row" id="rowPulse"><span class="dot"></span><span class="lbl">Pulse</span><span class="val" id="vPulse">waiting…</span></div>
+    <canvas id="pulseTrace" width="240" height="44"></canvas>
+    <div class="row" id="rowBreath"><span class="dot"></span><span class="lbl">Breathing</span><span class="val" id="vBreath">waiting…</span></div>
+    <p class="how" id="how">The tale pauses when you look away, waits for your answer, takes feathers from your blinks, and drums at the speed of your heart.</p>
+    <p class="status" id="status">Camera off</p>
+    <p class="note">Signals by Presage SmartSpectra. Not a medical device.</p>
+  </aside>
+
+  <section class="overlay" id="consent">
+    <div class="card">
+      <p class="kicker">A Yoruba folktale that listens back</p>
+      <h1>Tortoise Tales</h1>
+      <p>Sit by the fire for a four-minute story about Ijapa the tortoise. While it is told, your webcam lets the storyteller notice you:</p>
+      <ul>
+        <li><b>Your voice</b>: answer the storyteller's call, and sing along.</li>
+        <li><b>Your blinks</b>: each one gives Ijapa a feather to fly.</li>
+        <li><b>Your face</b>: look away and the tale waits for you.</li>
+        <li><b>Your pulse and breath</b>: the drum beats at your heart rate, and the telling slows to your breathing.</li>
+      </ul>
+      <p class="fine">Camera frames are analysed on this computer by the SmartSpectra SDK. This app never saves, uploads or shows them. The SDK contacts Presage only to check the app's key; its optional usage reports are switched off. No readings are stored: they disappear when you close the app, and the camera turns off when the story ends. This is a story, not a health check.</p>
+      <div class="buttons">
+        <button id="btnStart">Allow the camera and start the tale</button>
+      </div>
+      <p class="fine">Can't speak or blink easily? Press <b>Space</b> any time the tale is waiting for you.</p>
+      <p class="err hidden" id="err"></p>
+    </div>
+  </section>
+
+  <section class="overlay hidden" id="end">
+    <div class="card">
+      <p class="kicker">Ìdí àlọ́ mi rèé · here ends my tale</p>
+      <h1>The fire remembers, for tonight only</h1>
+      <ul id="summary"></ul>
+      <p class="fine">The camera is off now. None of this was saved.</p>
+      <div class="buttons"><button id="btnAgain">Tell it again</button></div>
+    </div>
+  </section>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

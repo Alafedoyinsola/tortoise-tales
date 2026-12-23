@@ -1,0 +1,19 @@
+{
+  "name": "tortoise-tales",
+  "version": "1.0.0",
+  "description": "A Yoruba folktale that listens back, using Presage SmartSpectra live signals",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "sim": "electron . --sim",
+    "probe": "node scripts/probe.js 60 all"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@smartspectra/node-sdk": "^3.5.0",
+    "electron": "^45.8.2"
+  }
+}

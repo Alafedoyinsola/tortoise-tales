@@ -1,0 +1,16 @@
+require('./short-runtime').ensure();
+const S = require('@smartspectra/node-sdk');
+const fs=require('fs'),path=require('path');
+const key=(fs.readFileSync(path.join(__dirname,'..','.env'),'utf8').match(/^PRESAGE_API_KEY=(.*)$/m)||[])[1].trim();
+console.log(JSON.stringify(S.SmartSpectraSDK.availableCameras().map(c=>Object.keys(c))));
+const sdk=new S.SmartSpectraSDK({apiKey:key,requestedMetrics:[...S.cardioMetrics],enableTelemetry:false});
+let sent=0,dropped=0,vid=0; const t0=Date.now();
+sdk.on('frameSentThrough',(ok)=>{ ok?sent++:dropped++; });
+sdk.on('videoOutput',()=>vid++);
+sdk.on('error',(c,m)=>console.log('ERR',c,m));
+const cams=S.SmartSpectraSDK.availableCameras();
+const opts = process.argv[2] ? {width:+process.argv[2].split('x')[0],height:+process.argv[2].split('x')[1],fps:30} : {};
+sdk.useCamera(S.CameraSelection.byId((process.env.CAMERA ? (cams.find(c=>c.name.toLowerCase().includes(process.env.CAMERA.toLowerCase())) || cams[0]) : cams[0]).id), opts);
+sdk.start();
+const iv=setInterval(()=>{ const s=(Date.now()-t0)/1000; console.log(`${s.toFixed(0)}s sent ${(sent/s).toFixed(1)}/s dropped ${(dropped/s).toFixed(1)}/s video ${(vid/s).toFixed(1)}/s`);},5000);
+setTimeout(async()=>{clearInterval(iv);await sdk.stopAsync();await sdk.destroy();process.exit(0)},20000);
