@@ -63,7 +63,7 @@ webcam ──► SmartSpectra SDK (Electron main process, lib/signals.js)
            story engine (src/app.js) ──► canvas scenes (scene.js), Web Audio (audio.js), speech
 ```
 
-- `lib/signals.js` starts the SDK with `PULSE_RATE`, `HRV`, the breathing metrics, `BLINKING` and `TALKING`. It leaves out arterial pressure and expressions, which the story doesn't use. It turns blink detections into single blink events (rising edge), turns the latest talking status into on/off events, and throttles pulse and breathing to about one update a second.
+- `lib/signals.js` starts the SDK with the cardio, face and breathing metric bundles. (On the test laptop, trimming the list to only the signals used produced no face output, so it requests the full bundles.) It turns blink detections into single blink events (rising edge), turns the latest talking status into on/off events, and throttles pulse and breathing to about one update a second.
 - `src/story.js` holds the tale as a list of beats: narrated lines, a *call*, *feathers*, a *song*, and the *drum* fall.
 - `src/app.js` plays the beats. Waiting beats can always be passed with **Space** for listeners who can't speak or blink easily. If no pulse reading arrives, the drum says so on screen and keeps a steady beat; it never pretends.
 

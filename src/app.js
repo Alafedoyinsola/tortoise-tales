@@ -4,6 +4,28 @@ import * as A from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const SIM = new URLSearchParams(location.search).get('sim') === '1';
+const REC = new URLSearchParams(location.search).get('rec') === '1';
+
+// ---------------- demo recording (only when started with TT_RECORD) ----------------
+let recorder = null, recChunks = [];
+async function recStart() {
+  const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 24 }, audio: true });
+  recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8,opus', videoBitsPerSecond: 3_000_000 });
+  recorder.ondataavailable = (e) => e.data.size && recChunks.push(e.data);
+  recorder.start(1000);
+  console.log('recording started');
+}
+async function recStop() {
+  console.log('recStop called, recorder:', !!recorder, 'chunks:', recChunks.length);
+  if (!recorder) return;
+  await new Promise((r) => { recorder.onstop = r; recorder.stop(); });
+  recorder.stream.getTracks().forEach((t) => t.stop());
+  const buf = await new Blob(recChunks, { type: 'video/webm' }).arrayBuffer();
+  console.log('saving bytes', buf.byteLength);
+  try { await window.tales.recSave(buf); } catch (e) { console.log('save failed', e.message); }
+  recorder = null;
+}
+if (REC) window.__recStop = recStop;   // lets a test run end the recording early
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------- listener state (fed by the SmartSpectra SDK via main process) ----------------
@@ -228,6 +250,7 @@ async function run() {
   await window.tales.stop();
   A.setFire(0.6);
   showSummary(L.blinks - startBlinks);
+  if (REC) setTimeout(recStop, 6000);
 }
 
 function showSummary(blinks) {
@@ -243,6 +266,7 @@ function showSummary(blinks) {
 
 $('btnStart').onclick = async () => {
   $('err').classList.add('hidden');
+  if (REC && !recorder) { try { await recStart(); } catch (e) { console.log('recording failed', e.message); } }
   A.initAudio();
   const r = await window.tales.start();
   if (!r.ok) { $('err').textContent = r.error; $('err').classList.remove('hidden'); return; }
@@ -251,7 +275,12 @@ $('btnStart').onclick = async () => {
   subtitle('Finding you by the fire...');
   const t0 = Date.now();
   while (!L.faceSeen && Date.now() - t0 < 20000) await sleep(200);
-  if (!L.faceSeen) L.face = true;   // camera slow to start: begin anyway, pausing stays active once a face is seen
+  if (!L.faceSeen) L.face = true;
+  // Be honest in the panel when this camera can't give pulse or breathing (needs ~25 fps, face and chest in view).
+  setTimeout(() => {
+    if (!L.bpm) row('rowPulse', '', 'no reading');
+    if (!L.rpm) row('rowBreath', '', 'no reading');
+  }, 30000);   // camera slow to start: begin anyway, pausing stays active once a face is seen
   run();
 };
 $('btnAgain').onclick = async () => {
